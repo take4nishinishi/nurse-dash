@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:,">
-<title>ナースダッシュ30秒 v3.2</title>
+<title>ナースダッシュ30秒 v3.3</title>
 <style>
 :root{
 color-scheme: dark;
@@ -165,37 +165,53 @@ padding:5px 8px;
 .lb-you{font-size:11px;font-weight:800;color:var(--accent);margin-left:6px;white-space:nowrap}
 .lb-sep{text-align:center;color:var(--sub);letter-spacing:.3em;padding:2px 0;font-size:12px}
 .lb-msg{color:var(--sub);text-align:center;padding:16px 0;font-size:14px}
-/* Touch controls: 十字キー（Dパッド）を左下に配置 */
+/* Touch controls: 左スライドパッド（バーチャルスティック）＋右ジャンプボタン */
 .controls{
-display:flex;justify-content:flex-start;align-items:center;
-margin-top:14px;
+display:flex;justify-content:space-between;align-items:flex-end;
+margin-top:10px;padding:0 6px;
 }
-.dpad{
-display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;
+.stick-zone{
+position:relative;width:210px;height:190px;flex:0 0 auto;
+touch-action:none;-webkit-user-select:none;user-select:none;
+-webkit-tap-highlight-color:transparent;
 }
-.padbtn{
-appearance:none;border:1px solid var(--line);cursor:pointer;
-background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--ink);
-font-family:inherit;font-weight:900;border-radius:16px;
-width:58px;height:58px;font-size:24px;touch-action:none;
-box-shadow:0 5px 0 #0a0f22,0 10px 22px rgba(0,0,0,.4);
-display:grid;place-items:center;
+.stick-base{
+position:absolute;left:25px;top:15px;width:160px;height:160px;border-radius:50%;
+background:radial-gradient(circle at 50% 42%,rgba(43,58,110,.55),rgba(19,28,56,.75) 72%);
+border:2px solid var(--line);
+box-shadow:inset 0 4px 18px rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.35);
+pointer-events:none;
 }
-.padbtn.up{
-grid-column:2;grid-row:1;color:#3a2100;border:none;
-background:linear-gradient(180deg,#5fe0d4,#25b3a7);
-box-shadow:0 5px 0 #14655e,0 10px 22px rgba(0,0,0,.4);
+.stick-base::before,.stick-base::after{
+content:"";position:absolute;background:rgba(160,180,240,.28);border-radius:2px;
 }
-.padbtn.left{grid-column:1;grid-row:2}
-.padbtn.right{grid-column:3;grid-row:2}
-.padbtn.down{grid-column:2;grid-row:3}
-.dpad-hub{
-grid-column:2;grid-row:2;place-self:center;width:26px;height:26px;border-radius:50%;
-background:radial-gradient(circle at 38% 34%,#2b3a6e,#131c38 72%);
-border:1px solid var(--line);
+.stick-base::before{left:50%;top:10px;width:3px;height:calc(100% - 20px);transform:translateX(-50%)}
+.stick-base::after{top:50%;left:10px;height:3px;width:calc(100% - 20px);transform:translateY(-50%)}
+.stick-knob{
+position:absolute;left:50%;top:50%;width:68px;height:68px;border-radius:50%;
+margin:-34px 0 0 -34px;
+background:radial-gradient(circle at 38% 32%,#5a74c4,#2b3a6e 70%);
+border:2px solid #7d96e0;
+box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,255,255,.35);
+pointer-events:none;
 }
-.padbtn.pressed{transform:translateY(4px);box-shadow:0 1px 0 #0a0f22,0 4px 10px rgba(0,0,0,.4);filter:brightness(1.25)}
-.padbtn.up.pressed{box-shadow:0 1px 0 #14655e,0 4px 10px rgba(0,0,0,.4)}
+.stick-zone.active .stick-knob{filter:brightness(1.3)}
+.stick-label{
+position:absolute;left:0;right:0;bottom:-2px;text-align:center;
+color:var(--sub);font-size:11px;font-weight:700;letter-spacing:.1em;pointer-events:none;
+}
+.jumpbtn{
+appearance:none;cursor:pointer;flex:0 0 auto;
+width:118px;height:118px;border-radius:50%;border:none;
+background:linear-gradient(180deg,#5fe0d4,#25b3a7);color:#3a2100;
+font-family:inherit;font-weight:900;font-size:30px;line-height:1.15;
+touch-action:none;-webkit-user-select:none;user-select:none;
+-webkit-tap-highlight-color:transparent;
+box-shadow:0 7px 0 #14655e,0 14px 26px rgba(0,0,0,.45);
+display:grid;place-items:center;margin-bottom:22px;
+}
+.jumpbtn small{display:block;font-size:13px;letter-spacing:.15em}
+.jumpbtn.pressed{transform:translateY(5px);box-shadow:0 2px 0 #14655e,0 6px 12px rgba(0,0,0,.45);filter:brightness(1.2)}
 .hint{margin:12px 2px 0;text-align:center;color:var(--sub);font-size:12.5px;line-height:1.7}
 footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spacing:.08em}
 @media (max-width:560px){
@@ -204,8 +220,9 @@ footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spa
 .hud>.stat>.value{font-size:18px}
 .timerbox{min-width:128px}
 .timerbox>.trow>.tval{font-size:18px}
-.dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:5px}
-.padbtn{width:54px;height:54px;font-size:22px}
+.stick-zone{width:190px;height:176px}
+.stick-base{left:20px;top:8px;width:150px;height:150px}
+.jumpbtn{width:108px;height:108px;font-size:27px;margin-bottom:18px}
 /* 16:9ステージが低くなるのでオーバーレイを圧縮 */
 .overlay{gap:5px;padding:8px 10px}
 .overlay h1{font-size:25px}
@@ -252,7 +269,7 @@ footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spa
 <div class="howto">
 <span>🏃 <b>←→ / A・D</b> 移動</span>
 <span>⬆ <b>スペース / ↑</b> ジャンプ、2階通路では<b>↓</b>で降りる</span>
-<span>✚ スマホは左下の<b>十字キー</b>（▲ジャンプ・▼降りる）</span>
+<span>✚ スマホは左の<b>スライドパッド</b>で移動（下に倒すと降りる）、右の<b>ボタン</b>でジャンプ</span>
 <span>🛒 ワゴンに上から乗ると<b>大きく跳ねる</b>！</span>
 <span>🔥 コンボ2ごとにジャンプ変化！<b>6以上で2段・12以上で3段ジャンプ</b></span>
 <span>🔴 コールは<b>同時2件</b>、1階と2階を行き来しよう</span>
@@ -303,18 +320,16 @@ footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spa
 </div>
 </div>
 
-<div class="controls" aria-label="十字キー操作">
-<div class="dpad" role="group" aria-label="十字キー">
-<button class="padbtn up" id="btnUp" type="button" aria-label="ジャンプ">▲</button>
-<button class="padbtn left" id="btnLeft" type="button" aria-label="左へ移動">◀</button>
-<div class="dpad-hub" aria-hidden="true"></div>
-<button class="padbtn right" id="btnRight" type="button" aria-label="右へ移動">▶</button>
-<button class="padbtn down" id="btnDown" type="button" aria-label="降りる・急降下">▼</button>
+<div class="controls" aria-label="タッチ操作">
+<div class="stick-zone" id="stickZone" role="group" aria-label="スライドパッド（左右移動・下で降りる）">
+<div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div>
+<div class="stick-label">◀ スライドで移動 ▶</div>
 </div>
+<button class="jumpbtn" id="btnJump" type="button" aria-label="ジャンプ">▲<small>ジャンプ</small></button>
 </div>
 
-<p class="hint">キーボード：←→ / A・D で移動、スペース / ↑ / W または画面クリックでジャンプ（押し続けると高く、離すと短く跳ぶ）、↓ / S で2階通路から降りる（空中では急降下）。スマホは左下の十字キー（同時押しOK）。<br>ナースコールは常に同時2件。2階通路は下からジャンプして乗れるし、ワゴンに上から乗ると大きく跳ね上がる（側面は通り抜けOK）。速く対応するほど速さボーナス、3.5秒以内に次へ行くとコンボ継続。ジャンプはコンボ2ごとに変わる：2〜3でウェブスター、4〜5で前宙返り、6〜7でゲイナー、8〜9でダブル前宙返り、10〜11で後方伸身宙返り、12以上でダブルゲイナー。6コンボ以上で空中でもう1回跳べる2段ジャンプ、12コンボ以上で空中で2回跳べる3段ジャンプが使える（入力は地上ジャンプと同じ）。空中ジャンプの残り回数はコンボ表示の横の羽根で分かり、着地とワゴンバウンドで回復する。</p>
-<footer>ナースダッシュ30秒 v3.2 / てあてラボ</footer>
+<p class="hint">キーボード：←→ / A・D で移動、スペース / ↑ / W または画面クリックでジャンプ（押し続けると高く、離すと短く跳ぶ）、↓ / S で2階通路から降りる（空中では急降下）。スマホは左のスライドパッドを倒して移動（倒し具合で速度が変わる、下に倒すと2階通路から降りる・空中では急降下）、右のボタンでジャンプ（同時押しOK）。<br>ナースコールは常に同時2件。2階通路は下からジャンプして乗れるし、ワゴンに上から乗ると大きく跳ね上がる（側面は通り抜けOK）。速く対応するほど速さボーナス、3.5秒以内に次へ行くとコンボ継続。ジャンプはコンボ2ごとに変わる：2〜3でウェブスター、4〜5で前宙返り、6〜7でゲイナー、8〜9でダブル前宙返り、10〜11で後方伸身宙返り、12以上でダブルゲイナー。6コンボ以上で空中でもう1回跳べる2段ジャンプ、12コンボ以上で空中で2回跳べる3段ジャンプが使える（入力は地上ジャンプと同じ）。空中ジャンプの残り回数はコンボ表示の横の羽根で分かり、着地とワゴンバウンドで回復する。</p>
+<footer>ナースダッシュ30秒 v3.3 / てあてラボ</footer>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -398,7 +413,7 @@ var player,score,count,combo,maxCombo,timeLeft,targets,popups,particles;
 var lastBeepSec,lastDoneAt,spurtShown,banner,camX,prevDown;
 var ghosts,lastTrickTier,airRings;
 var keys={left:false,right:false,down:false,jump:false};
-var touch={left:false,right:false,down:false,jump:false};
+var touch={left:false,right:false,down:false,jump:false,axis:0};
 var mouseJump=false;
 function jumpHeld(){return keys.jump||touch.jump||mouseJump;}
 
@@ -803,10 +818,66 @@ btn.addEventListener('pointerup',release);
 btn.addEventListener('pointercancel',release);
 btn.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
-bindPad('btnUp','jump',true);
-bindPad('btnLeft','left',false);
-bindPad('btnRight','right',false);
-bindPad('btnDown','down',false);
+bindPad('btnJump','jump',true);
+/* 左スライドパッド：触れた場所を中心にノブが追従するフローティング式スティック。
+   横の倒し具合で移動速度が変わり、下に深く倒すと「降りる／急降下」になる。
+   ジャンプボタンとは別ポインタで追跡するので同時押しできる。 */
+(function(){
+var zone=document.getElementById('stickZone');
+var base=document.getElementById('stickBase');
+var knob=document.getElementById('stickKnob');
+var R=46; /* ノブの最大移動量(px) */
+var pid=null,cx=0,cy=0;
+function home(){
+var zr=zone.getBoundingClientRect(),br=base.getBoundingClientRect();
+base.style.left='';base.style.top='';
+knob.style.transform='';
+touch.axis=0;touch.left=false;touch.right=false;touch.down=false;
+zone.classList.remove('active');
+}
+function apply(e){
+var dx=e.clientX-cx,dy=e.clientY-cy;
+var len=Math.hypot(dx,dy);
+if(len>R){dx=dx/len*R;dy=dy/len*R;}
+knob.style.transform='translate('+dx+'px,'+dy+'px)';
+var ax=dx/R,ay=dy/R;
+var dz=0.16; /* デッドゾーン */
+if(Math.abs(ax)<=dz)ax=0;
+else ax=(ax-Math.sign(ax)*dz)/(1-dz);
+touch.axis=Math.max(-1,Math.min(1,ax));
+touch.left=touch.axis<-0.05;
+touch.right=touch.axis>0.05;
+touch.down=ay>0.62;
+}
+zone.addEventListener('pointerdown',function(e){
+if(pid!==null)return;
+e.preventDefault();
+try{zone.setPointerCapture(e.pointerId);}catch(_){}
+pid=e.pointerId;
+var zr=zone.getBoundingClientRect();
+var half=base.offsetWidth/2;
+var bx=Math.max(half,Math.min(zr.width-half,e.clientX-zr.left));
+var by=Math.max(half,Math.min(zr.height-14-half,e.clientY-zr.top));
+base.style.left=(bx-half)+'px';
+base.style.top=(by-half)+'px';
+cx=zr.left+bx;cy=zr.top+by;
+zone.classList.add('active');
+apply(e);
+});
+zone.addEventListener('pointermove',function(e){
+if(e.pointerId!==pid)return;
+e.preventDefault();
+apply(e);
+});
+function release(e){
+if(e.pointerId!==pid)return;
+pid=null;home();
+}
+zone.addEventListener('pointerup',release);
+zone.addEventListener('pointercancel',release);
+zone.addEventListener('contextmenu',function(e){e.preventDefault();});
+window.addEventListener('blur',function(){pid=null;home();});
+})();
 /* マウス左クリックでジャンプ（プレイ中のみ。ボタン類はキャンバス外／オーバーレイ上なので競合しない） */
 canvas.addEventListener('pointerdown',function(e){
 if(state!=='playing'||e.pointerType!=='mouse'||e.button!==0)return;
@@ -819,7 +890,7 @@ canvas.addEventListener('pointerup',mouseJumpRelease);
 canvas.addEventListener('pointercancel',mouseJumpRelease);
 window.addEventListener('blur',function(){
 keys.left=keys.right=keys.down=keys.jump=false;
-touch.left=touch.right=touch.down=touch.jump=false;
+touch.left=touch.right=touch.down=touch.jump=false;touch.axis=0;
 mouseJump=false;
 });
 
@@ -1045,14 +1116,17 @@ prevDown=down;
 /* 水平移動：加速・減速のある物理移動 */
 var move=0;
 if(state==='playing'){
-if(keys.left||touch.left)move-=1;
-if(keys.right||touch.right)move+=1;
+if(keys.left)move-=1;
+if(keys.right)move+=1;
+if(move===0)move=touch.axis; /* スライドパッドは倒し具合で速度が変わる */
 }
 player.move=move;
 if(move!==0){
 player.vx+=move*(player.ground?ACC_GROUND:ACC_AIR)*dt;
-player.vx=Math.max(-MAXV,Math.min(MAXV,player.vx));
-player.dir=move;
+var cap=MAXV*Math.abs(move);
+if(move>0)player.vx=Math.min(player.vx,cap);
+else player.vx=Math.max(player.vx,-cap);
+player.dir=move>0?1:-1;
 }else{
 var fr=(player.ground?DRAG_GROUND:320)*dt;
 if(Math.abs(player.vx)<=fr)player.vx=0;
