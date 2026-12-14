@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:,">
-<title>ナースダッシュ30秒 v3.3</title>
+<title>ナースダッシュ30秒 v3.4</title>
 <style>
 :root{
 color-scheme: dark;
@@ -171,12 +171,12 @@ display:flex;justify-content:space-between;align-items:flex-end;
 margin-top:10px;padding:0 6px;
 }
 .stick-zone{
-position:relative;width:210px;height:190px;flex:0 0 auto;
+position:relative;width:170px;height:152px;flex:0 0 auto;
 touch-action:none;-webkit-user-select:none;user-select:none;
 -webkit-tap-highlight-color:transparent;
 }
 .stick-base{
-position:absolute;left:25px;top:15px;width:160px;height:160px;border-radius:50%;
+position:absolute;left:27px;top:10px;width:116px;height:116px;border-radius:50%;
 background:radial-gradient(circle at 50% 42%,rgba(43,58,110,.55),rgba(19,28,56,.75) 72%);
 border:2px solid var(--line);
 box-shadow:inset 0 4px 18px rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.35);
@@ -188,8 +188,8 @@ content:"";position:absolute;background:rgba(160,180,240,.28);border-radius:2px;
 .stick-base::before{left:50%;top:10px;width:3px;height:calc(100% - 20px);transform:translateX(-50%)}
 .stick-base::after{top:50%;left:10px;height:3px;width:calc(100% - 20px);transform:translateY(-50%)}
 .stick-knob{
-position:absolute;left:50%;top:50%;width:68px;height:68px;border-radius:50%;
-margin:-34px 0 0 -34px;
+position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;
+margin:-25px 0 0 -25px;
 background:radial-gradient(circle at 38% 32%,#5a74c4,#2b3a6e 70%);
 border:2px solid #7d96e0;
 box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 2px 6px rgba(255,255,255,.35);
@@ -220,8 +220,8 @@ footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spa
 .hud>.stat>.value{font-size:18px}
 .timerbox{min-width:128px}
 .timerbox>.trow>.tval{font-size:18px}
-.stick-zone{width:190px;height:176px}
-.stick-base{left:20px;top:8px;width:150px;height:150px}
+.stick-zone{width:162px;height:146px}
+.stick-base{left:25px;top:8px;width:112px;height:112px}
 .jumpbtn{width:108px;height:108px;font-size:27px;margin-bottom:18px}
 /* 16:9ステージが低くなるのでオーバーレイを圧縮 */
 .overlay{gap:5px;padding:8px 10px}
@@ -329,7 +329,7 @@ footer{margin-top:16px;text-align:center;color:#6f7fb3;font-size:12px;letter-spa
 </div>
 
 <p class="hint">キーボード：←→ / A・D で移動、スペース / ↑ / W または画面クリックでジャンプ（押し続けると高く、離すと短く跳ぶ）、↓ / S で2階通路から降りる（空中では急降下）。スマホは左のスライドパッドを倒して移動（倒し具合で速度が変わる、下に倒すと2階通路から降りる・空中では急降下）、右のボタンでジャンプ（同時押しOK）。<br>ナースコールは常に同時2件。2階通路は下からジャンプして乗れるし、ワゴンに上から乗ると大きく跳ね上がる（側面は通り抜けOK）。速く対応するほど速さボーナス、3.5秒以内に次へ行くとコンボ継続。ジャンプはコンボ2ごとに変わる：2〜3でウェブスター、4〜5で前宙返り、6〜7でゲイナー、8〜9でダブル前宙返り、10〜11で後方伸身宙返り、12以上でダブルゲイナー。6コンボ以上で空中でもう1回跳べる2段ジャンプ、12コンボ以上で空中で2回跳べる3段ジャンプが使える（入力は地上ジャンプと同じ）。空中ジャンプの残り回数はコンボ表示の横の羽根で分かり、着地とワゴンバウンドで回復する。</p>
-<footer>ナースダッシュ30秒 v3.3 / てあてラボ</footer>
+<footer>ナースダッシュ30秒 v3.4 / てあてラボ</footer>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -826,7 +826,7 @@ bindPad('btnJump','jump',true);
 var zone=document.getElementById('stickZone');
 var base=document.getElementById('stickBase');
 var knob=document.getElementById('stickKnob');
-var R=46; /* ノブの最大移動量(px) */
+var R=34; /* ノブの最大移動量(px)。円116pxに比例 */
 var pid=null,cx=0,cy=0;
 function home(){
 var zr=zone.getBoundingClientRect(),br=base.getBoundingClientRect();
@@ -841,13 +841,14 @@ var len=Math.hypot(dx,dy);
 if(len>R){dx=dx/len*R;dy=dy/len*R;}
 knob.style.transform='translate('+dx+'px,'+dy+'px)';
 var ax=dx/R,ay=dy/R;
-var dz=0.16; /* デッドゾーン */
+var dz=0.08; /* デッドゾーン（小さめ） */
+var full=0.52; /* 最大倒し量の52%で最高速に到達 */
 if(Math.abs(ax)<=dz)ax=0;
-else ax=(ax-Math.sign(ax)*dz)/(1-dz);
+else ax=Math.sign(ax)*Math.min(1,(Math.abs(ax)-dz)/(full-dz));
 touch.axis=Math.max(-1,Math.min(1,ax));
 touch.left=touch.axis<-0.05;
 touch.right=touch.axis>0.05;
-touch.down=ay>0.62;
+touch.down=ay>0.66; /* 下倒しは深めで判定し暴発を防ぐ */
 }
 zone.addEventListener('pointerdown',function(e){
 if(pid!==null)return;
